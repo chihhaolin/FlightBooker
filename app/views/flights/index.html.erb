@@ -1,0 +1,34 @@
+<h1>Search Flights</h1>
+
+<%= form_with url: flights_path, method: :get do |form| %>
+  <div>
+    <%= label_tag :departure_code, "From" %>
+    <%= select_tag :departure_code,
+                   options_for_select(@airports.map { |a| [ "#{a.code} — #{a.name}", a.code ] }, params[:departure_code]),
+                   prompt: "Select origin" %>
+  </div>
+
+  <div>
+    <%= label_tag :arrival_code, "To" %>
+    <%= select_tag :arrival_code,
+                   options_for_select(@airports.map { |a| [ "#{a.code} — #{a.name}", a.code ] }, params[:arrival_code]),
+                   prompt: "Select destination" %>
+  </div>
+
+  <div>
+    <%= label_tag :num_tickets, "Passengers" %>
+    <%= select_tag :num_tickets,
+                   options_for_select(@passenger_options, params[:num_tickets]) %>
+  </div>
+
+  <div>
+    <%= label_tag :date, "Date" %>
+    <%= select_tag :date,
+                   options_for_select(@flight_dates.map { |d| [ d.strftime("%a, %b %-d, %Y"), d.iso8601 ] }, params[:date]),
+                   prompt: "Select date" %>
+  </div>
+
+  <div>
+    <%= form.submit "Search" %>
+  </div>
+<% end %>
