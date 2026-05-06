@@ -40,4 +40,36 @@ class FlightsControllerTest < ActionDispatch::IntegrationTest
     assert_select "select[name=departure_code] option[selected][value=?]", "SFO"
     assert_select "select[name=num_tickets] option[selected][value=?]", "3"
   end
+
+  test "no result section without complete search params" do
+    get root_path
+    assert_select "h2", text: "Available Flights", count: 0
+    assert_select "input[type=radio][name=flight_id]", count: 0
+  end
+
+  test "shows results with radio buttons when search matches" do
+    get flights_path, params: {
+      departure_code: "SFO",
+      arrival_code: "NYC",
+      date: "2026-06-01",
+      num_tickets: "2"
+    }
+    assert_response :success
+    assert_select "h2", text: "Available Flights"
+    assert_select "form[action=?][method=?]", new_booking_path, "get"
+    assert_select "input[type=radio][name=flight_id][value=?]", flights(:sfo_to_nyc).id.to_s
+    assert_select "input[type=hidden][name=num_tickets][value=?]", "2"
+  end
+
+  test "shows no-results message when search has no matches" do
+    get flights_path, params: {
+      departure_code: "SFO",
+      arrival_code: "NYC",
+      date: "2026-06-15",
+      num_tickets: "1"
+    }
+    assert_response :success
+    assert_match(/No flights found/, response.body)
+    assert_select "input[type=radio][name=flight_id]", count: 0
+  end
 end

@@ -1,34 +1,72 @@
-<h1>Search Flights</h1>
+<header>
+  <hgroup>
+    <h1>✈️ Flight Booker</h1>
+    <p>Search one-way flights between US airports.</p>
+  </hgroup>
+</header>
 
 <%= form_with url: flights_path, method: :get do |form| %>
-  <div>
-    <%= label_tag :departure_code, "From" %>
-    <%= select_tag :departure_code,
-                   options_for_select(@airports.map { |a| [ "#{a.code} — #{a.name}", a.code ] }, params[:departure_code]),
-                   prompt: "Select origin" %>
+  <div class="grid">
+    <label>
+      From
+      <%= select_tag :departure_code,
+                     options_for_select(@airports.map { |a| [ "#{a.code} — #{a.name}", a.code ] }, params[:departure_code]),
+                     prompt: "Select origin" %>
+    </label>
+
+    <label>
+      To
+      <%= select_tag :arrival_code,
+                     options_for_select(@airports.map { |a| [ "#{a.code} — #{a.name}", a.code ] }, params[:arrival_code]),
+                     prompt: "Select destination" %>
+    </label>
   </div>
 
-  <div>
-    <%= label_tag :arrival_code, "To" %>
-    <%= select_tag :arrival_code,
-                   options_for_select(@airports.map { |a| [ "#{a.code} — #{a.name}", a.code ] }, params[:arrival_code]),
-                   prompt: "Select destination" %>
+  <div class="grid">
+    <label>
+      Passengers
+      <%= select_tag :num_tickets,
+                     options_for_select(@passenger_options, params[:num_tickets]) %>
+    </label>
+
+    <label>
+      Date
+      <%= select_tag :date,
+                     options_for_select(@flight_dates.map { |d| [ d.strftime("%a, %b %-d, %Y"), d.iso8601 ] }, params[:date]),
+                     prompt: "Select date" %>
+    </label>
   </div>
 
-  <div>
-    <%= label_tag :num_tickets, "Passengers" %>
-    <%= select_tag :num_tickets,
-                   options_for_select(@passenger_options, params[:num_tickets]) %>
-  </div>
+  <%= form.submit "Search", class: "contrast" %>
+<% end %>
 
-  <div>
-    <%= label_tag :date, "Date" %>
-    <%= select_tag :date,
-                   options_for_select(@flight_dates.map { |d| [ d.strftime("%a, %b %-d, %Y"), d.iso8601 ] }, params[:date]),
-                   prompt: "Select date" %>
-  </div>
-
-  <div>
-    <%= form.submit "Search" %>
-  </div>
+<% if @search_submitted %>
+  <section>
+    <% if @search_results.any? %>
+      <h2>Available Flights</h2>
+      <%= form_with url: new_booking_path, method: :get do |form| %>
+        <% @search_results.each do |flight| %>
+          <article>
+            <label>
+              <input type="radio" name="flight_id" value="<%= flight.id %>" required>
+              <strong><%= flight.departure_airport.code %> → <%= flight.arrival_airport.code %></strong>
+              <small>(<%= flight.departure_airport.name %> to <%= flight.arrival_airport.name %>)</small>
+              <div>
+                <small>
+                  Departs <%= l flight.start_time, format: :long %>
+                  · Duration <%= duration_in_hours_minutes(flight.duration) %>
+                </small>
+              </div>
+            </label>
+          </article>
+        <% end %>
+        <input type="hidden" name="num_tickets" value="<%= @num_tickets %>">
+        <%= form.submit "Continue" %>
+      <% end %>
+    <% else %>
+      <article>
+        <p>No flights found for your search. Try different airports or a different date.</p>
+      </article>
+    <% end %>
+  </section>
 <% end %>

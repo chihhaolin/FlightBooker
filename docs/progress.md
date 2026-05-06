@@ -31,10 +31,10 @@
 ## Tier 4 — 搜尋結果（Screen 2）
 帶 query 進來看得到結果，可以選一筆繼續。
 
-- [ ] Controller 依 query params 找出符合的 flights
-- [ ] 結果顯示在同一頁，搜尋表單仍在
-- [ ] 每筆 flight 一個 radio button
-- [ ] 送出時用 GET 到 `BookingsController#new`，帶 hidden `num_tickets`
+- [x] Controller 依 query params 找出符合的 flights
+- [x] 結果顯示在同一頁，搜尋表單仍在
+- [x] 每筆 flight 一個 radio button
+- [x] 送出時用 GET 到 `BookingsController#new`，帶 hidden `num_tickets`
 
 ## Tier 5 — 訂位表單（Screen 3a）
 依 num_tickets 動態長出對應數量的乘客欄位。

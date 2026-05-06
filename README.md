@@ -10,6 +10,7 @@ The Odin Project — [Ruby on Rails Flight Booker](https://www.theodinproject.co
 - SQLite3
 - Hotwire (Turbo + Stimulus) + Importmap + Propshaft
 - Solid Queue / Solid Cache / Solid Cable
+- [Pico.css](https://picocss.com) v2 via CDN（semantic HTML 自動上樣式）
 - Kamal + Thruster（部署）
 
 ## Setup

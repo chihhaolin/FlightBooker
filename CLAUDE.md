@@ -6,14 +6,28 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Rails 8.1.3 / Ruby 3.4.6 implementation of The Odin Project's **Flight Booker** exercise. Spec lives in `docs/project.md` (Traditional Chinese); progress is tracked tier-by-tier in `docs/progress.md`.
 
-Implemented so far (Tier 1 + Tier 2):
+Implemented so far (Tier 1 → Tier 4):
+
+**Data layer (Tier 1+2):**
 - 4 models: `Airport`, `Flight`, `Booking`, `Passenger` (see `app/models/`)
 - Migrations enforce NOT NULL on every business column, unique index on `airports.code` and `bookings.confirmation_code`, FK on both Flight references using `to_table: :airports`
-- `Booking#confirmation_code` is auto-generated (6-char uppercase alphanumeric) via `before_validation :generate_confirmation_code, on: :create` — preserved if explicitly set
+- `Booking#confirmation_code` auto-generated (6-char uppercase alphanumeric) via `before_validation :generate_confirmation_code, on: :create` — preserved if explicitly set
 - `Flight.duration` is **integer minutes** (source of truth); `end_time` should be derived as `start_time + duration.minutes`, never stored
-- Seed (`db/seeds.rb`) is idempotent: 4 airports (SFO/NYC/LAX/ORD), 21 flights across 5 dates anchored to `Date.current.next_month.beginning_of_month`. Uses `Time.zone.local(...)` to avoid Date#to_time pulling in local TZ and crossing UTC boundaries
+- Seeds (`db/seeds.rb`) idempotent: 4 airports (SFO/NYC/LAX/ORD), 21 flights across 5 dates anchored to `Date.current.next_month.beginning_of_month`. Uses `Time.zone.local(...)` to avoid Date#to_time pulling in local TZ and crossing UTC boundaries
 
-Not yet built: routes (only `/up` exists), controllers, views, search scope, booking flow.
+**Search flow (Tier 3+4):**
+- `root` → `flights#index`; `resources :flights, only: [:index]` and `resources :bookings, only: [:new]`
+- `FlightsController#index` always renders the search form; when `departure_code`, `arrival_code`, and `date` are all present, also runs `Flight.search` and renders results below the form on the same page
+- `Flight.search(departure_code:, arrival_code:, date:)` returns `none` defensively for blank/invalid input (bad date string, unknown airport code) — never raises
+- TZ-correct date matching: `parsed_date.in_time_zone.beginning_of_day..end_of_day` aligns with seed times stored via `Time.zone.local(...)`
+- Search form (GET to `flights_path`) preserves selections via `params[...]` + `options_for_select`; result form (GET to `new_booking_path`) has a radio per flight + hidden `num_tickets` pass-through
+- `BookingsController` is **not yet implemented** — the `:new` route exists so the form's `new_booking_path` resolves, but hitting it raises `uninitialized constant BookingsController` (Tier 5 builds it)
+
+**UI:**
+- Pico.css v2 via CDN in `app/views/layouts/application.html.erb`; layout wraps content in `<main class="container">`. Views use semantic HTML (`<article>`, `<label>`-wrapped inputs, Pico's `<div class="grid">` for two-column rows) — no class soup, no custom CSS file beyond the empty `application.css`
+- `FlightsHelper#duration_in_hours_minutes(minutes)` formats integer minutes as `"5h 30m"` / `"2h"` / `"45m"` for the result list
+
+Not yet built: `BookingsController`, the booking new/create flow with `fields_for` + `accepts_nested_attributes_for`, `Booking#show`, `to_param` override on Booking.
 
 ## Common commands
 
