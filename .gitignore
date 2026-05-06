@@ -40,3 +40,8 @@ Thumbs.db
 # Playwright MCP working dir (snapshots / screenshots)
 .playwright-mcp/
 
+# General catch-alls (in addition to Rails' more specific /log/* /tmp/* /.env*)
+*.log
+*.tmp
+*.temp
+
