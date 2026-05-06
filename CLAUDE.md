@@ -6,28 +6,32 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Rails 8.1.3 / Ruby 3.4.6 implementation of The Odin Project's **Flight Booker** exercise. Spec lives in `docs/project.md` (Traditional Chinese); progress is tracked tier-by-tier in `docs/progress.md`.
 
-Implemented so far (Tier 1 → Tier 4):
+All 7 tiers are complete; the booking flow runs end-to-end. Key implementation details below — anything not mentioned here should be derivable from the code.
 
 **Data layer (Tier 1+2):**
 - 4 models: `Airport`, `Flight`, `Booking`, `Passenger` (see `app/models/`)
 - Migrations enforce NOT NULL on every business column, unique index on `airports.code` and `bookings.confirmation_code`, FK on both Flight references using `to_table: :airports`
 - `Booking#confirmation_code` auto-generated (6-char uppercase alphanumeric) via `before_validation :generate_confirmation_code, on: :create` — preserved if explicitly set
+- `Booking#to_param` returns `confirmation_code`, so `redirect_to @booking` produces `/bookings/ABC123` and `BookingsController#show` finds via `find_by!(confirmation_code: params[:id])`
 - `Flight.duration` is **integer minutes** (source of truth); `end_time` should be derived as `start_time + duration.minutes`, never stored
 - Seeds (`db/seeds.rb`) idempotent: 4 airports (SFO/NYC/LAX/ORD), 21 flights across 5 dates anchored to `Date.current.next_month.beginning_of_month`. Uses `Time.zone.local(...)` to avoid Date#to_time pulling in local TZ and crossing UTC boundaries
 
 **Search flow (Tier 3+4):**
-- `root` → `flights#index`; `resources :flights, only: [:index]` and `resources :bookings, only: [:new]`
+- `root` → `flights#index`; `resources :flights, only: [:index]` and `resources :bookings, only: [:new, :create, :show]`
 - `FlightsController#index` always renders the search form; when `departure_code`, `arrival_code`, and `date` are all present, also runs `Flight.search` and renders results below the form on the same page
 - `Flight.search(departure_code:, arrival_code:, date:)` returns `none` defensively for blank/invalid input (bad date string, unknown airport code) — never raises
 - TZ-correct date matching: `parsed_date.in_time_zone.beginning_of_day..end_of_day` aligns with seed times stored via `Time.zone.local(...)`
 - Search form (GET to `flights_path`) preserves selections via `params[...]` + `options_for_select`; result form (GET to `new_booking_path`) has a radio per flight + hidden `num_tickets` pass-through
-- `BookingsController` is **not yet implemented** — the `:new` route exists so the form's `new_booking_path` resolves, but hitting it raises `uninitialized constant BookingsController` (Tier 5 builds it)
+
+**Booking flow (Tier 5+6+7):**
+- `BookingsController#new` looks up the flight via `Flight.find(params[:flight_id])` (404 on miss), clamps `num_tickets` to `1..PASSENGER_LIMIT (4)`, and `build`s that many empty passengers on `@booking`
+- `Booking` declares `accepts_nested_attributes_for :passengers`; strong params permit `passengers_attributes: [:name, :email]`
+- `#create` redirects to show on success (using confirmation_code via `to_param`), or re-renders `:new` with status `:unprocessable_entity` on failure — `@flight` and `@num_tickets` are set on the failure branch so the view can render normally
+- `#show` finds via `find_by!(confirmation_code:)` (404 on miss); page shows confirmation code in `<kbd>`, flight summary, and all passengers
 
 **UI:**
 - Pico.css v2 via CDN in `app/views/layouts/application.html.erb`; layout wraps content in `<main class="container">`. Views use semantic HTML (`<article>`, `<label>`-wrapped inputs, Pico's `<div class="grid">` for two-column rows) — no class soup, no custom CSS file beyond the empty `application.css`
-- `FlightsHelper#duration_in_hours_minutes(minutes)` formats integer minutes as `"5h 30m"` / `"2h"` / `"45m"` for the result list
-
-Not yet built: `BookingsController`, the booking new/create flow with `fields_for` + `accepts_nested_attributes_for`, `Booking#show`, `to_param` override on Booking.
+- `FlightsHelper#duration_in_hours_minutes(minutes)` formats integer minutes as `"5h 30m"` / `"2h"` / `"45m"` — used by both flight result cards and the booking show page (Rails auto-includes all helpers across views)
 
 ## Common commands
 
@@ -36,10 +40,11 @@ bin/setup              # install gems, prepare DB, clear logs/tmp, then start se
 bin/setup --skip-server  # same as above without booting the server (used by CI)
 bin/dev                # start the Rails server (alias for bin/rails server)
 
-bin/rails test                                 # run the full test suite
+bin/rails test                                 # model + controller + integration (excludes system)
+bin/rails test test/                           # everything including system
 bin/rails test test/models/foo_test.rb         # run a single test file
 bin/rails test test/models/foo_test.rb:42      # run a single test by line number
-bin/rails test:system                          # run Capybara/Selenium system tests
+bin/rails test:system                          # only system tests (headless Chrome)
 
 bin/rubocop            # lint (rubocop-rails-omakase)
 bin/brakeman           # static security analysis
@@ -62,4 +67,9 @@ CI (`config/ci.rb` and `.github/workflows/ci.yml`) runs: rubocop → bundler-aud
 
 **Style:** rubocop-rails-omakase (Rails team's opinionated defaults). `.rubocop.yml` only inherits the gem and adds no overrides — match the omakase style when writing new code.
 
-**Testing:** Minitest (Rails default), with fixtures in `test/fixtures/`. Capybara + Selenium are available for system tests under `test/system/` (directory not yet created).
+**Testing:** Minitest (Rails default), fixtures in `test/fixtures/`. Five layers:
+- `test/models/` — pure ActiveRecord (validations, associations, scopes/class methods like `Flight.search`)
+- `test/controllers/` — request specs using `ActionDispatch::IntegrationTest` (the modern controller test base); per-endpoint behavior incl. 404, 422, clamps, selection preservation
+- `test/integration/booking_flow_test.rb` — browserless end-to-end of the booking flow at request layer (cheap smoke test, no Selenium needed)
+- `test/system/booking_flow_test.rb` — Capybara + Selenium headless Chrome covering the same flow + empty-search state + server-side validation surface (driver auto-managed by Selenium Manager — no chromedriver setup needed). The validation-error case uses native `form.submit()` to bypass HTML5 `required` + Turbo intercept; production users still get the nice browser-side validation
+- `test/e2e/booking_flow.md` — Playwright MCP runbook (markdown, not auto-run by `bin/rails test`). Three scenarios with explicit `browser_*` calls + screenshot rows; intended for visual/PR review and manual QA. Screenshots write to `tmp/e2e-screenshots/` (gitignored via `tmp/*`); MCP `filename` arg is relative to MCP CWD = repo root, so paths must include the `tmp/e2e-screenshots/` prefix or files land in the repo root. Playwright MCP server is configured in `.mcp.json`

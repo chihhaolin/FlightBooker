@@ -27,4 +27,33 @@ class BookingTest < ActiveSupport::TestCase
   test "has many passengers" do
     assert_equal 2, bookings(:one).passengers.count
   end
+
+  test "to_param returns confirmation_code" do
+    assert_equal bookings(:one).confirmation_code, bookings(:one).to_param
+  end
+
+  test "accepts nested passenger attributes" do
+    booking = Booking.new(
+      flight: flights(:sfo_to_nyc),
+      passengers_attributes: [
+        { name: "Alice", email: "alice@example.com" },
+        { name: "Bob",   email: "bob@example.com" }
+      ]
+    )
+    assert booking.save
+    assert_equal 2, booking.passengers.count
+    assert_equal %w[Alice Bob].sort, booking.passengers.map(&:name).sort
+  end
+
+  test "rejects invalid nested passenger attributes" do
+    booking = Booking.new(
+      flight: flights(:sfo_to_nyc),
+      passengers_attributes: [
+        { name: "Alice", email: "alice@example.com" },
+        { name: "",      email: "bob@example.com" }
+      ]
+    )
+    assert_not booking.save
+    assert_equal 0, Booking.where(flight: flights(:sfo_to_nyc), confirmation_code: booking.confirmation_code).count
+  end
 end

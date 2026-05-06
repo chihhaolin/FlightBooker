@@ -1,0 +1,31 @@
+<header>
+  <hgroup>
+    <h1>✅ Booking Confirmed</h1>
+    <p>Your reference: <kbd><%= @booking.confirmation_code %></kbd></p>
+  </hgroup>
+</header>
+
+<article>
+  <header><strong>Flight</strong></header>
+  <p>
+    <strong><%= @booking.flight.departure_airport.code %> → <%= @booking.flight.arrival_airport.code %></strong>
+    <small>(<%= @booking.flight.departure_airport.name %> to <%= @booking.flight.arrival_airport.name %>)</small>
+  </p>
+  <p>
+    <small>
+      Departs <%= l @booking.flight.start_time, format: :long %>
+      · Duration <%= duration_in_hours_minutes(@booking.flight.duration) %>
+    </small>
+  </p>
+</article>
+
+<article>
+  <header><strong>Passengers (<%= @booking.passengers.size %>)</strong></header>
+  <ul>
+    <% @booking.passengers.each do |passenger| %>
+      <li><strong><%= passenger.name %></strong> — <%= passenger.email %></li>
+    <% end %>
+  </ul>
+</article>
+
+<%= link_to "Search more flights", root_path, role: "button" %>

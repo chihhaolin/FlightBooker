@@ -39,23 +39,23 @@
 ## Tier 5 — 訂位表單（Screen 3a）
 依 num_tickets 動態長出對應數量的乘客欄位。
 
-- [ ] `BookingsController#new` 用 `build` 建空白 Passenger
-- [ ] View 用 `fields_for` 為每位乘客產生 sub-form
-- [ ] 顯示航班資訊 + N 組 (name, email)
+- [x] `BookingsController#new` 用 `build` 建空白 Passenger
+- [x] View 用 `fields_for` 為每位乘客產生 sub-form
+- [x] 顯示航班資訊 + N 組 (name, email)
 
 ## Tier 6 — 送出訂位（Screen 3b）
 資料一次落 DB：1 個 Booking + N 個 Passenger。
 
-- [ ] Booking model 加 `accepts_nested_attributes_for :passengers`
-- [ ] Strong parameters 允許 `passengers_attributes`
-- [ ] 成功 → redirect 到 `#show`；失敗 → render `:new`
+- [x] Booking model 加 `accepts_nested_attributes_for :passengers`
+- [x] Strong parameters 允許 `passengers_attributes`
+- [x] 成功 → redirect 到 `#show`；失敗 → render `:new`
 
 ## Tier 7 — 確認頁與端到端
 看得到完整訂位、整條流程跑得通。
 
-- [ ] `Booking#show` 顯示航班 + 所有乘客
-- [ ] 從 `/` 一路訂到看見 show 頁面
-- [ ] `bin/rubocop` 與 `bin/rails test` 都過
+- [x] `Booking#show` 顯示航班 + 所有乘客
+- [x] 從 `/` 一路訂到看見 show 頁面（system test：`test/system/booking_flow_test.rb`）
+- [x] `bin/rubocop` 與 `bin/rails test` 都過
 
 ---
 

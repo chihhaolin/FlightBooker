@@ -1,0 +1,55 @@
+<header>
+  <hgroup>
+    <h1>👤 Passenger Information</h1>
+    <p>Please fill in details for all <%= @num_tickets %> passenger<%= "s" if @num_tickets > 1 %>.</p>
+  </hgroup>
+</header>
+
+<article>
+  <header><strong>Selected Flight</strong></header>
+  <p>
+    <strong><%= @flight.departure_airport.code %> → <%= @flight.arrival_airport.code %></strong>
+    <small>(<%= @flight.departure_airport.name %> to <%= @flight.arrival_airport.name %>)</small>
+  </p>
+  <p>
+    <small>
+      Departs <%= l @flight.start_time, format: :long %>
+      · Duration <%= duration_in_hours_minutes(@flight.duration) %>
+    </small>
+  </p>
+</article>
+
+<%= form_with model: @booking do |form| %>
+  <% if @booking.errors.any? %>
+    <article>
+      <header><strong>Couldn't save your booking:</strong></header>
+      <ul>
+        <% @booking.errors.full_messages.each do |msg| %>
+          <li><%= msg %></li>
+        <% end %>
+      </ul>
+    </article>
+  <% end %>
+
+  <%= form.hidden_field :flight_id %>
+
+  <% counter = 0 %>
+  <%= form.fields_for :passengers do |passenger_form| %>
+    <% counter += 1 %>
+    <article>
+      <header><strong>Passenger <%= counter %></strong></header>
+      <label>
+        Name
+        <%= passenger_form.text_field :name, required: true %>
+      </label>
+      <label>
+        Email
+        <%= passenger_form.email_field :email, required: true %>
+      </label>
+    </article>
+  <% end %>
+
+  <%= form.submit "Confirm Booking" %>
+<% end %>
+
+<%= link_to "← Back to search", root_path, role: "button", class: "secondary outline" %>

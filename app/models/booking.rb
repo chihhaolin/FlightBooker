@@ -2,9 +2,15 @@ class Booking < ApplicationRecord
   belongs_to :flight
   has_many :passengers, dependent: :destroy
 
+  accepts_nested_attributes_for :passengers
+
   validates :confirmation_code, presence: true, uniqueness: true
 
   before_validation :generate_confirmation_code, on: :create
+
+  def to_param
+    confirmation_code
+  end
 
   private
 

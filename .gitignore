@@ -37,3 +37,6 @@
 .DS_Store
 Thumbs.db
 
+# Playwright MCP working dir (snapshots / screenshots)
+.playwright-mcp/
+
