@@ -4,7 +4,16 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project state
 
-This is a freshly generated Rails 8.1.3 application (Ruby 3.4.6) named **FlightBooker** — likely The Odin Project's Flight Booker exercise. It currently contains only the default Rails skeleton: no models, no migrations (`db/` has no `schema.rb`), no business controllers, and `config/routes.rb` only declares the `/up` health check. Treat the codebase as a blank slate to build on.
+Rails 8.1.3 / Ruby 3.4.6 implementation of The Odin Project's **Flight Booker** exercise. Spec lives in `docs/project.md` (Traditional Chinese); progress is tracked tier-by-tier in `docs/progress.md`.
+
+Implemented so far (Tier 1 + Tier 2):
+- 4 models: `Airport`, `Flight`, `Booking`, `Passenger` (see `app/models/`)
+- Migrations enforce NOT NULL on every business column, unique index on `airports.code` and `bookings.confirmation_code`, FK on both Flight references using `to_table: :airports`
+- `Booking#confirmation_code` is auto-generated (6-char uppercase alphanumeric) via `before_validation :generate_confirmation_code, on: :create` — preserved if explicitly set
+- `Flight.duration` is **integer minutes** (source of truth); `end_time` should be derived as `start_time + duration.minutes`, never stored
+- Seed (`db/seeds.rb`) is idempotent: 4 airports (SFO/NYC/LAX/ORD), 21 flights across 5 dates anchored to `Date.current.next_month.beginning_of_month`. Uses `Time.zone.local(...)` to avoid Date#to_time pulling in local TZ and crossing UTC boundaries
+
+Not yet built: routes (only `/up` exists), controllers, views, search scope, booking flow.
 
 ## Common commands
 

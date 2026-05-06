@@ -1,0 +1,9 @@
+alice:
+  booking: one
+  name: Alice
+  email: alice@example.com
+
+bob:
+  booking: one
+  name: Bob
+  email: bob@example.com

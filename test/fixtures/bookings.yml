@@ -1,0 +1,7 @@
+one:
+  flight: sfo_to_nyc
+  confirmation_code: ABCDEF
+
+two:
+  flight: nyc_to_sfo
+  confirmation_code: GHIJKL

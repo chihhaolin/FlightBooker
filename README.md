@@ -1,24 +1,39 @@
-# README
+# Flight Booker
 
-This README would normally document whatever steps are necessary to get the
-application up and running.
+The Odin Project — [Ruby on Rails Flight Booker](https://www.theodinproject.com/lessons/ruby-on-rails-flight-booker) 練習實作。
 
-Things you may want to cover:
+練習重點：下拉選單與日期 select 的 prepopulate、radio buttons、`fields_for` + `accepts_nested_attributes_for`、用 GET 帶 query params 做搜尋。
 
-* Ruby version
+## Stack
 
-* System dependencies
+- Ruby 3.4.6 / Rails 8.1.3
+- SQLite3
+- Hotwire (Turbo + Stimulus) + Importmap + Propshaft
+- Solid Queue / Solid Cache / Solid Cable
+- Kamal + Thruster（部署）
 
-* Configuration
+## Setup
 
-* Database creation
+```bash
+bin/setup          # bundle install + db:prepare + 清 logs/tmp + 啟動 server
+# 或
+bin/setup --skip-server
+bin/dev            # 啟動 server
+```
 
-* Database initialization
+## 常用指令
 
-* How to run the test suite
+```bash
+bin/rails test                              # 全部測試
+bin/rails test test/models                  # 只跑 model tests
+bin/rails db:migrate                        # 跑 migration
+bin/rails db:seed:replant                   # 清空並重灌 seed（idempotent）
+bin/rubocop                                 # lint（omakase 風格）
+bin/ci                                      # 在本地跑完整 CI pipeline
+```
 
-* Services (job queues, cache servers, search engines, etc.)
+## 文件
 
-* Deployment instructions
-
-* ...
+- [`docs/project.md`](docs/project.md) — 題目描述（從 The Odin Project 翻過來的版本）
+- [`docs/progress.md`](docs/progress.md) — Tier 進度追蹤
+- [`CLAUDE.md`](CLAUDE.md) — 給 Claude Code 用的專案地圖

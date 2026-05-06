@@ -1,0 +1,11 @@
+sfo:
+  code: SFO
+  name: San Francisco
+
+nyc:
+  code: NYC
+  name: New York
+
+lax:
+  code: LAX
+  name: Los Angeles
