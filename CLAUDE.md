@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Rails 8.1.3 / Ruby 3.4.6 implementation of The Odin Project's **Flight Booker** exercise. Spec lives in `docs/project.md` (Traditional Chinese); progress is tracked tier-by-tier in `docs/progress.md`.
 
-All 7 tiers are complete; the booking flow runs end-to-end. Key implementation details below — anything not mentioned here should be derivable from the code.
+All 7 tiers are complete; the booking flow runs end-to-end. A separate mailer extension (per `docs/mailer.md`) sends a confirmation email to each Passenger on booking. Key implementation details below — anything not mentioned here should be derivable from the code.
 
 **Data layer (Tier 1+2):**
 - 4 models: `Airport`, `Flight`, `Booking`, `Passenger` (see `app/models/`)
@@ -32,6 +32,13 @@ All 7 tiers are complete; the booking flow runs end-to-end. Key implementation d
 **UI:**
 - Pico.css v2 via CDN in `app/views/layouts/application.html.erb`; layout wraps content in `<main class="container">`. Views use semantic HTML (`<article>`, `<label>`-wrapped inputs, Pico's `<div class="grid">` for two-column rows) — no class soup, no custom CSS file beyond the empty `application.css`
 - `FlightsHelper#duration_in_hours_minutes(minutes)` formats integer minutes as `"5h 30m"` / `"2h"` / `"45m"` — used by both flight result cards and the booking show page (Rails auto-includes all helpers across views)
+
+**Mailer (extension):**
+- `PassengerMailer#confirmation_email(passenger)` renders both `.html.erb` and `.text.erb` views from `app/views/passenger_mailer/`. Mailer declares `helper :flights` because ActionMailer does **not** auto-include app helpers — needed so the views can call `duration_in_hours_minutes`
+- Triggered via `Passenger#after_create_commit :send_confirmation_email` → `deliver_later`. Defined on Passenger (not Booking) so nested-attribute creation, console `Passenger.create`, and any future code path all dispatch consistently. Uses `_commit` (not `after_create`) to avoid race conditions / sending mail for a booking that ultimately rolls back
+- Development uses `letter_opener` (gem in `:development` group; `config.action_mailer.delivery_method = :letter_opener` in `development.rb`). Each delivery writes `tmp/letter_opener/<timestamp>/{rich,plain}.html` and launches the OS default browser
+- ActiveJob adapter is the Rails default `:async` in dev (no `bin/jobs` needed) and `:solid_queue` in prod
+- **Production SMTP is NOT yet wired.** `production.rb`'s `smtp_settings` block is still commented out and `default_url_options[:host]` is the stock `example.com`. Deploying would silently fail to send (or raise, depending on `raise_delivery_errors`) until SMTP credentials are added via `bin/rails credentials:edit` and that block is uncommented
 
 ## Common commands
 
