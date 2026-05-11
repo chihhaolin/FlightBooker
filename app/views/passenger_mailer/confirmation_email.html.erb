@@ -1,0 +1,43 @@
+<h1>Booking confirmed</h1>
+
+<p>Hi <%= @passenger.name %>,</p>
+
+<p>
+  Thanks for booking with FlightBooker! Your seat is reserved. Please keep
+  this confirmation for your records.
+</p>
+
+<h2>Confirmation code</h2>
+<p><strong><%= @booking.confirmation_code %></strong></p>
+
+<h2>Flight details</h2>
+<ul>
+  <li>
+    <strong>From:</strong>
+    <%= @flight.departure_airport.code %> (<%= @flight.departure_airport.name %>)
+  </li>
+  <li>
+    <strong>To:</strong>
+    <%= @flight.arrival_airport.code %> (<%= @flight.arrival_airport.name %>)
+  </li>
+  <li>
+    <strong>Departs:</strong>
+    <%= l @flight.start_time, format: :long %>
+  </li>
+  <li>
+    <strong>Arrives:</strong>
+    <%= l(@flight.start_time + @flight.duration.minutes, format: :long) %>
+  </li>
+  <li>
+    <strong>Duration:</strong>
+    <%= duration_in_hours_minutes(@flight.duration) %>
+  </li>
+</ul>
+
+<h2>Passenger</h2>
+<ul>
+  <li><strong>Name:</strong> <%= @passenger.name %></li>
+  <li><strong>Email:</strong> <%= @passenger.email %></li>
+</ul>
+
+<p>Safe travels!</p>
